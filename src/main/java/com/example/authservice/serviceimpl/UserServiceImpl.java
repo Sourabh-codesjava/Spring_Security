@@ -55,31 +55,19 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public LoginResponseDto login(LoginRequestDto request){
-        LoginResponseDto response = new LoginResponseDto();
-        response.setEmail(request.getEmail());
+    public LoginResponseDto login(LoginRequestDto request) {
 
-        Authentication auth=null;
-        try {
-            auth = authenticationManager.authenticate(
-                    new UsernamePasswordAuthenticationToken(
-                            request.getEmail(),
-                            request.getPassword()
-                    )
-            );
-        }catch(AuthenticationException e){
-            response.setMessage("Authentication fail!!");
-        }
+        Authentication auth = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(
+                        request.getEmail(),
+                        request.getPassword()
+                )
+        );
 
-        if(auth != null && auth.isAuthenticated()) {
-            response.setAuthToken(jwtUtil.generateToken(request.getEmail()));
-            response.setMessage("Login successful");
-        }
-        else{
-            response.setMessage("Login Fail!!!");
-            response.setAuthToken(null);
-        }
-
-        return response;
+        return LoginResponseDto.builder()
+                .email(request.getEmail())
+                .authToken(jwtUtil.generateToken(request.getEmail()))
+                .message("Login successful")
+                .build();
     }
 }
